@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snap Search</title>
+    <style>
+        body {
+            background-color: #f4f4f9;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+            padding-top: 50px;
+        }
+
+        .title {
+            color: #2e3a59;
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #2e3a59;
+            font-size: 24px;
+            text-align: center;
+            font-weight: 400;
+            margin-top: 10px;
+        }
+
+        .input-field {
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .button {
+            background-color: #FF6347;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 12px 40px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease;
+        }
+
+        .button:hover {
+            background-color: #e84c3d;
+        }
+
+        .file-upload {
+            display: block;
+            margin: 20px auto;
+        }
+
+        .response-container {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            max-width: 600px;
+            margin: 30px auto;
+        }
+
+        .response-container h4 {
+            color: #FF6347;
+        }
+
+        .response-container p {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="title">SNAP SEARCH</div>
+        <div class="subtitle">AI-powered Image Analysis</div>
+
+        <form id="upload-form" method="post" enctype="multipart/form-data">
+            <!-- Input field for prompt -->
+            <input type="text" class="input-field" id="input-prompt" name="input-prompt" placeholder="Enter prompt (e.g. number of members, shirt colors, etc.)">
+
+            <!-- File upload -->
+            <input type="file" class="file-upload" id="image-upload" name="image-upload" accept="image/*">
+
+            <!-- Submit button -->
+            <button type="submit" class="button">Tell me about the image</button>
+        </form>
+
+        <div id="response-container" class="response-container" style="display:none;">
+            <h4>The Response is:</h4>
+            <p id="response-text"></p>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript to handle form submission and display response
+        const form = document.getElementById('upload-form');
+        const responseContainer = document.getElementById('response-container');
+        const responseText = document.getElementById('response-text');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const inputPrompt = document.getElementById('input-prompt').value;
+            const imageUpload = document.getElementById('image-upload').files[0];
+            
+            const formData = new FormData();
+            formData.append("input-prompt", inputPrompt);
+            formData.append("image-upload", imageUpload);
+            
+            // Send the data to the Streamlit backend (assuming it's running locally on port 8501)
+            const response = await fetch("http://localhost:8501/upload", {
+                method: "POST",
+                body: formData,
+            });
+            
+            const data = await response.json();
+            responseText.textContent = data.response;
+            responseContainer.style.display = "block";
+        };
+    </script>
+</body>
+</html>
